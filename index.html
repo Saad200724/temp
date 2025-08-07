@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Birthday Flip Card</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      margin: 0;
+      background: #fff0f5;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      padding: 40px 0;
+      overflow-y: auto;
+      position: relative;
+      z-index: 0;
+    }
+
+    h1 {
+      color: #ff69b4;
+      font-size: 2.2em;
+      margin-bottom: 30px;
+      font-family: 'Pacifico', cursive;
+      text-shadow: 0 0 5px #ffb6c1, 0 0 15px #ff69b4;
+      animation: headerPulse 3s infinite ease-in-out;
+      z-index: 10;
+      position: relative;
+    }
+
+    @keyframes headerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .flip-container {
+      perspective: 1200px;
+      width: 300px;
+      height: 425px;
+      animation: scaleZoom 4s ease-in-out infinite;
+      cursor: pointer;
+      z-index: 10;
+      position: relative;
+    }
+
+    @keyframes scaleZoom {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 1s ease;
+    }
+
+    .flipped {
+      transform: rotateY(180deg) rotateX(2deg) scale(1.03);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border: 10px solid #e9cdda;
+      border-radius: 12px;
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+      background-size: cover;
+      background-position: center;
+      overflow: hidden;
+    }
+
+    .card-front {
+      background-image: url('https://www.vaibestbazar.com/wp-content/uploads/2025/08/scscsc.jpg');
+    }
+
+    .card-back {
+      background-image: url('https://www.vaibestbazar.com/wp-content/uploads/2025/08/rhr-819x1024.png');
+      transform: rotateY(180deg);
+    }
+
+    .click-text {
+      margin-top: 45px;
+      color: #ff69b4;
+      font-family: 'Pacifico', cursive;
+      font-size: 1.5em;
+      animation: scaleIn 1.5s ease-in-out forwards;
+      transform: scale(0);
+      opacity: 0;
+      text-align: center;
+      text-shadow: 0 0 10px #ffb6c1, 0 0 15px #ff69b4;
+      z-index: 10;
+      position: relative;
+    }
+
+    @keyframes scaleIn {
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    /* Confetti with Image */
+    .confetti {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      background-image: url('https://www.vaibestbazar.com/wp-content/uploads/2025/08/css.png');
+      background-size: cover;
+      top: -40px;
+      opacity: 1;
+      animation: fall 5s linear forwards;
+      z-index: 5;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(0) rotateZ(0deg);
+        opacity: 1;
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(110vh) rotateZ(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Button styles and pulse animation */
+    #giftButton {
+      margin-top: 40px;
+      padding: 12px 30px;
+      font-size: 1.4em;
+      font-family: 'Pacifico', cursive;
+      color: #fff;
+      background: #ff69b4;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 0 15px #ff69b4;
+      animation: pulseButton 2.5s infinite ease-in-out;
+      transition: background 0.3s ease;
+      z-index: 10;
+      position: relative;
+    }
+    #giftButton:hover {
+      background: #ff85c1;
+    }
+
+    @keyframes pulseButton {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 15px #ff69b4;
+      }
+      50% {
+        transform: scale(1.1);
+        box-shadow: 0 0 25px #ff1493;
+      }
+    }
+
+    /* Gift message style */
+    #giftMessage {
+      margin-top: 20px;
+      font-size: 1.2em;
+      color: #ff1493;
+      font-family: 'Pacifico', cursive;
+      text-align: center;
+      display: none;
+      text-shadow: 0 0 5px #ff69b4;
+      max-width: 320px;
+      padding: 10px 15px;
+      border-radius: 10px;
+      background: rgba(255, 105, 180, 0.15);
+      box-shadow: 0 0 10px #ff69b4;
+      z-index: 10;
+      position: relative;
+    }
+
+    /* Overlay for blur + scroll hint container */
+    #blurOverlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: transparent;
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    #blurOverlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #scrollHint {
+      font-family: 'Pacifico', cursive;
+      font-size: 1.8em;
+      color: #ff69b4;
+      text-shadow: 0 0 8px #ff1493;
+      background: rgba(255 255 255 / 0.9);
+      padding: 12px 24px;
+      border-radius: 12px;
+      user-select: none;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>Happy Birthday POOKIE</h1>
+
+  <div class="flip-container" onclick="flipCard(this)">
+    <div class="card">
+      <div class="card-face card-front"></div>
+      <div class="card-face card-back"></div>
+    </div>
+  </div>
+
+  <div class="click-text">Click koren UMMI RANI Image e</div>
+
+  <!-- Button for gift -->
+  <button id="giftButton">Click kor Gift er jonno</button>
+
+  <!-- Gift message -->
+  <div id="giftMessage"></div>
+
+  <!-- Blur + Scroll hint overlay -->
+  <div id="blurOverlay">
+    <div id="scrollHint">ektu niche scroll kor</div>
+  </div>
+
+  <script>
+    function flipCard(el) {
+      el.querySelector('.card').classList.toggle('flipped');
+    }
+
+    // Confetti generation with image
+    function createConfetti() {
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement('div');
+        confetti.classList.add('confetti');
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.animationDelay = (Math.random() * 2) + 's';
+        confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+        document.body.appendChild(confetti);
+
+        setTimeout(() => confetti.remove(), 6000);
+      }
+    }
+    window.onload = createConfetti;
+
+    const blurOverlay = document.getElementById('blurOverlay');
+
+    // Show overlay with blur and scroll hint after 2 sec
+    setTimeout(() => {
+      blurOverlay.classList.add('active');
+    }, 2000);
+
+    // Clicking anywhere on overlay ends the blur and hides overlay
+    blurOverlay.addEventListener('click', () => {
+      blurOverlay.classList.remove('active');
+    });
+
+    // Gift button behavior
+    const button = document.getElementById('giftButton');
+    const message = document.getElementById('giftMessage');
+
+    let clicked = false;
+    button.addEventListener('click', () => {
+      if (clicked) return;
+      clicked = true;
+
+      message.textContent = 'oi pookie rani ummi treat na paile khobor ase ar kagaare des na des amare dea lagbo must na dilere khobor ase';
+      message.style.display = 'block';
+
+      setTimeout(() => {
+        window.location.href = 'https://example.com'; // নিজের URL বসাও এখানে
+      }, 3000);
+    });
+  </script>
+</body>
+</html>
